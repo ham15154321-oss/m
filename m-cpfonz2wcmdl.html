@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <script>try{var _m=document.cookie.match(/(?:^|; )pgtheme=(light|dark)/);if(_m)document.documentElement.setAttribute("data-theme",_m[1]);}catch(e){}</script>
 <meta name="robots" content="noindex">
-<meta name="pg1340-version" content="p5.5">
+<meta name="pg1340-version" content="p5.6">
 <title>13:40</title>
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
@@ -1608,6 +1608,44 @@
   #bzoom button.refb{font:inherit;color:var(--blue);background:none;border:0;padding:0;cursor:pointer}
   .rk-r .n small.ref[data-ref]{color:var(--blue);cursor:pointer}
 
+  /* ── p5.6（11/30）日期選單照月份分組＋看舊資料的提示 ── */
+  .top .day.arch{background:var(--orangeBg);color:var(--orange)}
+  .top .day.past{background:var(--blueBg);color:var(--blue)}
+  #dayPop{position:fixed;z-index:40;width:280px;max-height:min(70vh,520px);overflow:auto;overscroll-behavior:contain;padding:6px;border-radius:16px;background:color-mix(in srgb,var(--card) 94%,transparent);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
+    box-shadow:0 12px 40px rgba(0,0,0,.22),0 0 0 .5px var(--sep);transform-origin:20px 0;transform:scale(.92);opacity:0;transition:transform 260ms cubic-bezier(.22,1,.36,1),opacity 160ms}
+  #dayPop.on{transform:none;opacity:1}
+  #dayPop>p{margin:4px 10px 6px;font-size:.75rem;color:var(--label2)}
+  #dayPop>small{display:block;margin:8px 10px 4px;font-size:.6875rem;color:var(--label3)}
+  #dayPop .dm-h{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:none;color:var(--label);font:inherit;font-size:1rem;font-weight:600;cursor:pointer;text-align:left;transition:transform 100ms ease-out}
+  #dayPop .dm-h:active{transform:scale(.985);background:var(--fill)}
+  #dayPop .dm-h em{font-style:normal;font-size:.6875rem;font-weight:700;margin-left:6px;padding:2px 7px;border-radius:6px;background:var(--blueBg);color:var(--blue)}
+  #dayPop .dm-h em.a{background:var(--orangeBg);color:var(--orange)}
+  #dayPop .dm-h small{margin-left:auto;font-size:.75rem;font-weight:500;color:var(--label3)}
+  #dayPop .dm-h i{font-style:normal;color:var(--label3);transition:transform 320ms cubic-bezier(.2,.9,.25,1)}
+  #dayPop .dm.on .dm-h i{transform:rotate(90deg)}
+  #dayPop .dm-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows 380ms cubic-bezier(.2,.9,.25,1)}
+  #dayPop .dm.on .dm-b{grid-template-rows:1fr}
+  #dayPop .dm-b>div{min-height:0;overflow:hidden}
+  #dayPop .dm-g{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:4px 6px 10px}
+  #dayPop .dd{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;border:0;border-radius:10px;background:var(--fill);color:var(--label);font:inherit;cursor:pointer;transition:transform 100ms ease-out}
+  #dayPop .dd:active{transform:scale(.95)}
+  #dayPop .dd b{font-size:1rem;line-height:1.1;font-variant-numeric:tabular-nums}
+  #dayPop .dd span{font-size:.625rem;color:var(--label2);margin-top:2px}
+  #dayPop .dd.end{box-shadow:inset 0 0 0 1.5px var(--orange)}
+  #dayPop .dd.end span{color:var(--orange);font-weight:700}
+  #dayPop .dd.cur{background:var(--blue);color:#fff}
+  #dayPop .dd.cur span{color:rgba(255,255,255,.85)}
+  .arch-bar{position:relative;display:flex;align-items:center;gap:12px;margin:10px 16px 0;padding:10px 12px 10px 14px;border-radius:14px;background:var(--blueBg);color:var(--label)}
+  .arch-bar.arch{background:var(--orangeBg)}
+  .arch-bar .ab-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .arch-bar .ab-t b{font-size:.875rem}
+  .arch-bar .ab-t span{font-size:.75rem;color:var(--label2)}
+  .arch-bar .ab-t small{font-size:.6875rem;color:var(--label3)}
+  @media (min-width:1024px){ .arch-bar{max-width:1100px;margin:10px auto 0} }
+  .arch-bar .ab-go{flex:none;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--card);color:var(--blue);font:inherit;font-size:.8125rem;font-weight:700;cursor:pointer;box-shadow:var(--shadow);transition:transform 100ms ease-out}
+  .arch-bar .ab-go:active{transform:scale(.95)}
+  @media (prefers-reduced-motion:reduce){ #dayPop,#dayPop .dm-b,#dayPop .dm-h i{transition:opacity 120ms;transform:none} }
+
   /* ── 13:40 網頁外殼：載入中、更新提示、選區 ── */
   #pgWait{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--label2);font-size:.9375rem}
   #pgWait i{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--fill);border-top-color:var(--label2);animation:pgSpin .8s linear infinite}
@@ -1628,12 +1666,12 @@
 </style>
 </head>
 <body>
-<!-- 13:40 日會網頁｜p5.5｜版面原始檔：1340網頁版面/page_css.css、page_body.html（改版面改那兩個，再跑 build1340.py 重組）｜資料：Apps Script 業績數據橋接 ?r=&fmt=json -->
+<!-- 13:40 日會網頁｜p5.6｜版面原始檔：1340網頁版面/page_css.css、page_body.html（改版面改那兩個，再跑 build1340.py 重組）｜資料：Apps Script 業績數據橋接 ?r=&fmt=json -->
 <div id="pgWait"><i></i><span id="pgWaitT">載入中…</span></div>
 <div id="pgPick" hidden><h1>日會</h1><a data-r="中區">中區<small>台一・台二・台三｜13:40</small></a><a data-r="桃區">桃區<small>壢一・壢二・壢三｜13:30</small></a><a data-r="建國">高雄建國<small>建國｜13:40</small></a></div>
 <div id="appRoot" hidden>
 <header class="top">
-  <div class="t"><div class="tt1"><h1 id="hTitle">13:40</h1><button class="vw" type="button" id="vwBtn" hidden aria-haspopup="true"></button></div><div class="tb"><button class="ic bd" type="button" id="boardBtn" title="會議模式：一眼看完的儀表板，開會用">會議<span class="lg">模式</span></button><button class="ic" type="button" id="copyAll" title="複製整份 LINE 文字">⧉</button><button class="ic thm" type="button" title="畫面：自動（跟手機）">🌓</button></div><div class="subr"><select class="day" id="daySel" aria-label="選日期"></select><div class="sub" id="hSub"></div></div></div>
+  <div class="t"><div class="tt1"><h1 id="hTitle">13:40</h1><button class="vw" type="button" id="vwBtn" hidden aria-haspopup="true"></button></div><div class="tb"><button class="ic bd" type="button" id="boardBtn" title="會議模式：一眼看完的儀表板，開會用">會議<span class="lg">模式</span></button><button class="ic" type="button" id="copyAll" title="複製整份 LINE 文字">⧉</button><button class="ic thm" type="button" title="畫面：自動（跟手機）">🌓</button></div><div class="subr"><button class="day" type="button" id="daySel" aria-label="選日期" aria-haspopup="true"></button><div class="sub" id="hSub"></div></div></div>
   <nav class="idx" id="idx" role="tablist" aria-label="分頁"><a href="#s-today" class="on">今天</a><a href="#s-asst" style="--pc:var(--c-asst)">助理</a><a href="#s-cs" style="--pc:var(--c-cs)">客服</a><a href="#s-lead" style="--pc:var(--c-lead)">主管</a><a href="#s-focus" style="--pc:var(--c-focus)">本日重點</a><a href="#s-biz" style="--pc:var(--c-biz)">業務</a><i class="isep" aria-hidden="true"></i><a href="#s-yue" style="--pc:var(--c-yue)">約訪<em class="ib" id="ib-yue"></em></a><a href="#s-pili" style="--pc:var(--c-pili)">補件<em class="ib" id="ib-pili"></em></a><a href="#s-ros" style="--pc:var(--c-ros)">出勤<em class="ib" id="ib-ros"></em></a></nav>
 </header>
 
@@ -1771,10 +1809,52 @@ document.getElementById('hTitle').textContent = REGION + ' ' + MTIME;
 var _sa = String(D.syncAt || ''), _sd = _sa.slice(0, 10).replace(/-/g, '/'), _dd = String(D.date || '').replace(/-/g, '/');
 document.getElementById('hSub').textContent = (D.dateLabel || D.date || '') + (_sa ? '・班況 ' + (_sd === _dd ? _sa.slice(11, 16) : _sa.replace(/^\d{4}\//, '').slice(0, 11)) + ' 同步' : '・班況還沒同步');
 
-/* 日期選單：留 30 天 */
-var sel = document.getElementById('daySel');
-(D.dates || []).forEach(function(d, i){ var o = document.createElement('option'); o.value = d; o.textContent = i === 0 ? '最新 ' + d.slice(5) : d.slice(5); if (d === D.date) o.selected = true; sel.appendChild(o); });
-sel.addEventListener('change', function(){ var u = (D.baseUrl || '') + '?r=' + encodeURIComponent(D.r) + (sel.selectedIndex ? '&d=' + sel.value : ''); try { window.top.location.href = u; } catch(e){ location.href = u; } });
+/* p5.6（11/30 Ivan：換月資料就歸零，要能回看上個月）日期選單照月份分組：本月、○月封存（每月最後一份＝月底封存）；資料留 400 天（Apps Script v1.32） */
+(function(){
+  var b = document.getElementById('daySel'), L = (D.dates || []).slice(), latest = L[0] || '';
+  var now = new Date(), CUR = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2);
+  var VIEW = (function(){ try { return new URLSearchParams(location.search).get('d') || ''; } catch(e){ return ''; } })();
+  var SEL = VIEW && D.date ? D.date : latest;
+  var WK = ['日','一','二','三','四','五','六'];
+  function mOf(d){ return String(d).slice(0, 7); }
+  function mLab(m){ return (+m.slice(5)) + ' 月'; }
+  function dLab(d){ var t = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)); return (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)) + '（' + WK[t.getDay()] + '）'; }
+  var G = {}, MS = []; L.forEach(function(d){ var m = mOf(d); if (!G[m]){ G[m] = []; MS.push(m); } G[m].push(d); });   // 新的在前
+  var isArch = !!(VIEW && SEL && mOf(SEL) < CUR);
+  b.textContent = !VIEW ? '最新 ' + (latest ? latest.slice(5) : '') : (isArch ? mLab(mOf(SEL)) + '封存・' + SEL.slice(5) : SEL.slice(5));
+  b.classList.toggle('arch', isArch); b.classList.toggle('past', !!VIEW && !isArch);
+  function go(d){ var v = ''; try { v = new URLSearchParams(location.search).get('v') || ''; } catch(e){} if (window.__pgBS && window.__pgBS.on) v = 'board';
+    var u = (D.baseUrl || '') + '?r=' + encodeURIComponent(D.r) + (d && d !== latest ? '&d=' + d : '') + (v ? '&v=' + encodeURIComponent(v) : ''); try { window.top.location.href = u; } catch(e){ location.href = u; } }
+  // 看舊資料：頂欄下面一條提示＋回到今天
+  if (VIEW && SEL){
+    var bar = document.createElement('div'); bar.className = 'arch-bar' + (isArch ? ' arch' : ''); bar.setAttribute('role', 'status');
+    var lastOf = G[mOf(SEL)] ? G[mOf(SEL)][0] : SEL;
+    bar.innerHTML = '<span class="ab-t"><b>' + (isArch ? '📦 ' + mLab(mOf(SEL)) + '封存' : '🕘 舊的一天') + '</b><span>' + (isArch ? '你在看 ' + esc(dLab(SEL)) + (SEL === lastOf ? '（月底最後一次同步）' : '') + '，數字不會再變' : '你在看 ' + esc(dLab(SEL)) + ' 的資料，不是今天') + '</span><small>約訪、補件、出勤沒有每天存，這三項顯示的是現在的</small></span><button type="button" class="ab-go">回到今天</button>';
+    var top = document.querySelector('.top'); if (top && top.parentNode) top.parentNode.insertBefore(bar, top.nextSibling);
+    bar.querySelector('.ab-go').onclick = function(){ go(''); };
+    document.body.classList.add('viewing-past');
+  }
+  function openPop(anchor){ var M = document.getElementById('dayPop'); if (M){ M.remove(); return; }
+    M = document.createElement('div'); M.id = 'dayPop'; M.setAttribute('role', 'dialog'); M.setAttribute('aria-label', '選月份和日期');
+    var open = mOf(SEL || latest);
+    M.innerHTML = '<p>選月份，再選哪一天</p>' + MS.map(function(m){
+      var ds = G[m], arch = m < CUR, on = m === open;
+      return '<div class="dm' + (on ? ' on' : '') + '" data-m="' + m + '"><button type="button" class="dm-h" aria-expanded="' + on + '"><span>' + mLab(m) + (m === CUR ? '<em>本月</em>' : (arch ? '<em class="a">封存</em>' : '')) + '</span><small>' + (arch ? '月底 ' + ds[0].slice(5).replace('-', '/') + '・' : '') + ds.length + ' 天</small><i>›</i></button>'
+        + '<div class="dm-b"><div><div class="dm-g">' + ds.map(function(d){ var cur = d === SEL, end = arch && d === ds[0];
+          return '<button type="button" class="dd' + (cur ? ' cur' : '') + (end ? ' end' : '') + '" data-d="' + d + '"><b>' + (+d.slice(8, 10)) + '</b><span>' + (d === latest ? '最新' : (end ? '月底' : '週' + WK[new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)).getDay()])) + '</span></button>'; }).join('') + '</div></div></div></div>';
+    }).join('') + '<small>資料保留約 13 個月；每月最後一份就是那個月的封存</small>';
+    var r = (anchor || b).getBoundingClientRect(); M.style.top = (r.bottom + 6) + 'px'; M.style.left = Math.max(12, Math.min(r.left, window.innerWidth - 292)) + 'px';
+    document.body.appendChild(M); requestAnimationFrame(function(){ M.classList.add('on'); var c = M.querySelector('.dd.cur'); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'nearest' }); });
+    M.onclick = function(ev){
+      var h = ev.target.closest('.dm-h'); if (h){ var g = h.parentNode, on = !g.classList.contains('on'); g.classList.toggle('on', on); h.setAttribute('aria-expanded', on); return; }
+      var d = ev.target.closest('[data-d]'); if (d){ M.remove(); if (d.dataset.d !== SEL || (!VIEW && d.dataset.d !== latest) || (VIEW && d.dataset.d === latest)) go(d.dataset.d); } };
+    setTimeout(function(){ document.addEventListener('click', function cl(ev){ if (!ev.target.closest('#dayPop')){ var m = document.getElementById('dayPop'); if (m) m.remove(); document.removeEventListener('click', cl, true); } }, true); }, 0);
+  }
+  b.onclick = function(e){ e.stopPropagation(); openPop(b); };
+  window.__pgDayPick = openPop;   // 會議模式頂端的「📅」也用同一個選單
+  document.addEventListener('click', function(e){ var t = e.target.closest && e.target.closest('[data-daypick]'); if (t){ e.stopPropagation(); openPop(t); } }, true);
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ var m = document.getElementById('dayPop'); if (m) m.remove(); } });
+})();
 
 /* ── 議程原文（LINE 版）切段 ── */
 var LINE_TXT = D.agenda || '';
@@ -2422,7 +2502,7 @@ if (!window.__pgThemeBound) { window.__pgThemeBound = 1;
     if (!L.length && !st){ box.hidden = true; box.innerHTML = ''; return; }
     var seen = seenGet(), un = L.filter(function(x){ return seen.indexOf(x.id) < 0; }).length, open = box.dataset.open === '1';
     var h = st ? '<div class="al-st">' + st + '</div>' : '';
-    if (L.length) h += '<button type="button" class="al-ar' + (un && !open ? ' live' : '') + (un ? '' : ' seen') + '" aria-expanded="' + open + '" aria-controls="alPn"><span class="al-ic">' + ICON + '<span class="al-ct">' + L.length + '</span></span>'
+    if (L.length) h += '<button type="button" class="al-ar' + (un && !open && LIVE ? ' live' : '') + (un ? '' : ' seen') + '" aria-expanded="' + open + '" aria-controls="alPn"><span class="al-ic">' + ICON + '<span class="al-ct">' + L.length + '</span></span>'
       + '<span class="al-hl"><b>' + L[0].h + '</b><small>' + (L.length > 1 ? '還有 ' + (L.length - 1) + ' 件・' : '') + (open ? '點這裡收起' : '點開看') + '</small></span><span class="al-cv">›</span></button>'
       + '<div class="al-pn' + (open ? ' on' : '') + '" id="alPn"><div><div class="al-ls">' + L.map(itemHtml).join('') + '</div><button type="button" class="al-rb">ⓘ 警示規則</button>' + rulesHtml() + '</div></div>';
     box.innerHTML = h; box.hidden = false;
@@ -3368,11 +3448,11 @@ if (!window.__pgThemeBound) { window.__pgThemeBound = 1;
       + ORGS.map(function(o){ return '<button type="button" data-org="' + o + '">' + o + '</button>'; }).join('') + '<button type="button" data-org="" class="all">全區（' + esc(REGION) + '）</button></div></div></div>'; }
   function regSeg(){ return '<div class="bseg">' + REG.map(function(r){ return '<button type="button" data-reg="' + r[0] + '" class="' + (ST.view !== 'all' && D.r === r[0] ? 'on' : '') + '">' + r[1] + '</button>'; }).join('') + '<button type="button" data-reg="all" class="' + (ST.view === 'all' ? 'on' : '') + '">三區總覽</button></div>'; }
   function hm(t){ var m = String(t || '').match(/\d{4}\D(\d{1,2})\D(\d{1,2})\s+(\d{1,2}:\d{2})/); return m ? { md: (+m[1]) + '/' + (+m[2]), t: m[3] } : null; }   // 11/05 驗收：「2026/11/5 11:41」日期沒補 0，原本用固定位置切成「1:41」
-  function subLine(){ var x = [], s0 = hm(D.syncAt), i0 = I && hm(I.同步); if (D.dateLabel) x.push(D.dateLabel); if (s0) x.push('班況 ' + s0.t); if (i0) x.push('入帳 ' + i0.md + ' ' + i0.t); if (RANK && RANK.cur) x.push('報到 ' + RANK.cur); return x.join('・'); }
+  function subLine(){ var x = [], s0 = hm(D.syncAt), i0 = I && hm(I.同步); if (D.dateLabel) x.push(D.dateLabel); if (s0) x.push('班況 ' + s0.t); if (i0) x.push('入帳 ' + i0.md + ' ' + i0.t); if (RANK && RANK.cur) x.push('報到 ' + RANK.cur); var vd = (function(){ try { return new URLSearchParams(location.search).get('d') || ''; } catch(e){ return ''; } })(), nw = new Date(), cm = nw.getFullYear() + '-' + ('0' + (nw.getMonth() + 1)).slice(-2); if (vd) x.unshift(vd.slice(0, 7) < cm ? '📦 ' + (+vd.slice(5, 7)) + ' 月封存' : '🕘 舊的一天'); return x.join('・'); }   // p5.6
   function render(){
     if (ST.view === 'all') return renderAll();
     var h = '<div class="btop"><h1>' + esc((ST.org || REGION) + ' ' + MTIME) + '</h1><div class="bs">' + esc(subLine()) + '</div>' + pickerHtml()
-      + '<button class="bbtn thm" type="button" title="畫面">🌓</button><button class="bbtn bfull" type="button" id="bFull">全螢幕</button><button class="bbtn" type="button" id="bExit"><span class="dk">手機版</span><span class="mb">離開</span></button><button class="bchamp" type="button" id="bChamp">🏆 ' + champWin().short + '冠軍</button>' + (window.__pgRosApi ? window.__pgRosApi.btn() : '') + '</div>'
+      + '<button class="bbtn" type="button" data-daypick title="換月份、換日期（上個月的封存也在這裡）">📅 ' + esc(document.getElementById('daySel').textContent) + '</button><button class="bbtn thm" type="button" title="畫面">🌓</button><button class="bbtn bfull" type="button" id="bFull">全螢幕</button><button class="bbtn" type="button" id="bExit"><span class="dk">手機版</span><span class="mb">離開</span></button><button class="bchamp" type="button" id="bChamp">🏆 ' + champWin().short + '冠軍</button>' + (window.__pgRosApi ? window.__pgRosApi.btn() : '') + '</div>'
       + '<nav class="bflow" role="tablist">' + TABS.map(function(s, i){ return (i === 6 ? '<i class="bsep"></i>' : '') + '<button type="button" role="tab" aria-selected="' + (ST.tab === i) + '" data-tab="' + i + '" class="' + (ST.tab === i ? 'on' : '') + '">' + (i ? '<i style="background:' + s[1] + '"></i>' : '') + s[0] + tabBadge(i) + '</button>'; }).join('')
       + '<span class="k">← → 換分頁・Esc 回總覽</span></nav>' + (ST.tab === 0 && window.__pgAlBoard ? window.__pgAlBoard(FOCUS()) : '') + '<div class="bgrid t' + ST.tab + '">';   // p4.9 警示
     var NR = { rank: function(){ return rankRows().length; }, fun: function(){ return funRows().length; }, unc: function(){ return uncRows().length; } };   // v1.9 手機：圖的高度跟著列數
@@ -3398,7 +3478,7 @@ if (!window.__pgThemeBound) { window.__pgThemeBound = 1;
   function openOf(d){ return (d.classes || []).filter(function(c){ return c.type !== '講座' && c.toOpen !== '' && c.toOpen >= 0 && c.toOpen <= 30; }).sort(function(a, b){ return (a.ok - b.ok) || (a.toOpen - b.toOpen); }); }
   function renderAll(){
     var h = '<div class="btop"><h1>三區總覽</h1><div class="bs">' + esc(subLine()) + '</div>' + pickerHtml()
-      + '<button class="bbtn thm" type="button" title="畫面">🌓</button><button class="bbtn bfull" type="button" id="bFull">全螢幕</button><button class="bbtn" type="button" id="bExit"><span class="dk">手機版</span><span class="mb">離開</span></button><button class="bchamp" type="button" id="bChamp">🏆 三區' + champWin().short + '冠軍</button></div>'
+      + '<button class="bbtn" type="button" data-daypick title="換月份、換日期（上個月的封存也在這裡）">📅 ' + esc(document.getElementById('daySel').textContent) + '</button><button class="bbtn thm" type="button" title="畫面">🌓</button><button class="bbtn bfull" type="button" id="bFull">全螢幕</button><button class="bbtn" type="button" id="bExit"><span class="dk">手機版</span><span class="mb">離開</span></button><button class="bchamp" type="button" id="bChamp">🏆 三區' + champWin().short + '冠軍</button></div>'
       + '<nav class="bflow"><span class="k" style="margin-left:0">點一區進去看那一區的會議模式・點任何一格放大</span></nav><div class="bgrid all">'
       + '<section class="bc" data-card="rank" style="grid-area:rk">' + head(CARDS[0]) + '<svg class="ch"></svg></section>'
       + '<section class="bc" data-card="inc" style="grid-area:inc">' + head(CARDS[7]) + '<svg class="ch"></svg></section>';
