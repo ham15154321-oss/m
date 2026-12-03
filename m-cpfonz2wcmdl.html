@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <script>try{var _m=document.cookie.match(/(?:^|; )pgtheme=(light|dark)/);if(_m)document.documentElement.setAttribute("data-theme",_m[1]);}catch(e){}</script>
 <meta name="robots" content="noindex">
-<meta name="pg1340-version" content="p5.8">
+<meta name="pg1340-version" content="p5.9">
 <title>13:40</title>
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
@@ -1646,6 +1646,36 @@
   .arch-bar .ab-go:active{transform:scale(.95)}
   @media (prefers-reduced-motion:reduce){ #dayPop,#dayPop .dm-b,#dayPop .dm-h i{transition:opacity 120ms;transform:none} }
 
+/* p5.9 補件多人案件：一起：○○ */
+.pc .pc1 .pw{display:inline-block;font-style:normal;font-size:.78em;color:var(--label2);background:color-mix(in srgb,var(--label2) 12%,transparent);border-radius:6px;padding:1px 6px;white-space:nowrap}
+/* p5.9 開班：每個業務登記幾位、責任額、跨院；出席：連 3 堂沒來；結業：小卡 */
+.xo{display:inline-block;margin-left:6px;font-size:.6875rem;font-weight:600;color:var(--label2);background:var(--fill);border-radius:6px;padding:1px 6px;vertical-align:1px;white-space:nowrap}
+.oc-r .s2{color:var(--orange);font-weight:600}
+.nrb .qt{margin:6px 0 0;font-size:.8125rem;color:var(--label);line-height:1.5}
+.nrb .qt b{color:var(--orange)}
+.rbcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.rbc{appearance:none;border:0;font:inherit;font-size:.875rem;font-weight:600;color:var(--label);background:var(--card);border-radius:8px;padding:6px 10px;min-height:40px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:transform .18s cubic-bezier(.2,.9,.25,1),background .18s}
+.rbc:active{transform:scale(.96)}
+.rbc i{font-style:normal;font-size:.6875rem;color:var(--label3)}
+.rbc b{font-variant-numeric:tabular-nums;color:var(--label2)}
+.rbc.z{box-shadow:inset 0 0 0 1.5px var(--orange)}
+.rbc.z b{color:var(--orange)}
+.rbc[aria-expanded="true"]{background:var(--ink);color:var(--bg0)}
+.rbc[aria-expanded="true"] b,.rbc[aria-expanded="true"] i{color:inherit}
+.rbl{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--card)}
+.rbl h6{margin:6px 0 6px;font-size:.8125rem;font-weight:700;color:var(--label2)}
+.rbl h6:first-child{margin-top:0}
+.rbl h6 b{color:var(--orange)}
+.rbr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:6px 0;border-top:.5px solid var(--sep)}
+.rbr b{font-size:.9375rem}
+.rbr span{font-size:.75rem;color:var(--label2);flex:1;min-width:8em}
+.rbr em{font-style:normal;font-size:.75rem;font-weight:600;color:var(--orange);white-space:nowrap}
+.rbl .z{margin:4px 0;font-size:.75rem;color:var(--label3)}
+.sr .n small.lg{color:var(--orange);font-weight:600}
+.cardq{font-style:normal;color:var(--orange);font-weight:600}
+@media (prefers-reduced-motion:reduce){.rbc{transition:none}}
+@media (pointer:coarse){.rbc{min-height:44px}}
+
   /* ── 13:40 網頁外殼：載入中、更新提示、選區 ── */
   #pgWait{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--label2);font-size:.9375rem}
   #pgWait i{width:26px;height:26px;border-radius:50%;border:2.5px solid var(--fill);border-top-color:var(--label2);animation:pgSpin .8s linear infinite}
@@ -1666,7 +1696,7 @@
 </style>
 </head>
 <body>
-<!-- 13:40 日會網頁｜p5.8｜版面原始檔：1340網頁版面/page_css.css、page_body.html（改版面改那兩個，再跑 build1340.py 重組）｜資料：Apps Script 業績數據橋接 ?r=&fmt=json -->
+<!-- 13:40 日會網頁｜p5.9｜版面原始檔：1340網頁版面/page_css.css、page_body.html（改版面改那兩個，再跑 build1340.py 重組）｜資料：Apps Script 業績數據橋接 ?r=&fmt=json -->
 <div id="pgWait"><i></i><span id="pgWaitT">載入中…</span></div>
 <div id="pgPick" hidden><h1>日會</h1><a data-r="中區">中區<small>台一・台二・台三｜13:40</small></a><a data-r="桃區">桃區<small>壢一・壢二・壢三｜13:30</small></a><a data-r="建國">高雄建國<small>建國｜13:40</small></a></div>
 <div id="appRoot" hidden>
@@ -2031,13 +2061,15 @@ document.querySelectorAll('.ar').forEach(function(b){ b.addEventListener('click'
 
 /* ── 客服：EIP 班況抽屜 ── */
 var CLS = (D.classes || []), byId = {}; CLS.forEach(function(c){ byId[c.cid] = c; });
+function mdDays(md){ var m = String(md || '').match(/(\d{1,2})\/(\d{1,2})/); if (!m) return null; var t = new Date(); t.setHours(0, 0, 0, 0); var d = new Date(t.getFullYear(), +m[1] - 1, +m[2]); if (d > t) d.setFullYear(d.getFullYear() - 1); return Math.round((t - d) / 864e5); }
+function ymdDays(x){ var m = String(x || '').match(/(\d{4})\/(\d{1,2})\/(\d{1,2})/); if (!m) return null; var t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((t - new Date(+m[1], +m[2] - 1, +m[3])) / 864e5); }
 function grpOf(c){
   if (c.type === '講座') return c.toOpen >= 0 && c.toOpen <= 14 ? '講座' : '';
   if (c.toOpen === 0) return '今天開班';
   if (c.toOpen >= 1 && c.toOpen <= 3) return '3 天內';
   if (c.toOpen >= 4 && c.toOpen <= 30) return '30 天內';   /* p2.6 桃區主管 10/28：要開的班看 30 天 */
   if (c.phase === '已開班' && c.toOpen <= -1 && c.toOpen >= -3) return '已開班';
-  if (c.phase === '已開班' && c.lRate !== '' && c.lRate > 30) return '未到多';
+  if (c.phase === '已開班' && c.lRate !== '' && c.lRate > 30 && !(mdDays(c.last && c.last.md) > 7)) return '未到多';   // p5.9（小優）最近一堂超過 7 天前的班不放進來
   if (c.toEnd !== '' && c.toEnd >= -2 && c.toEnd <= 7) return '結業';
   return '';
 }
@@ -2055,6 +2087,31 @@ function noRegOf(c){ var q = c.細查; if (!q || !q.學生 || c.type === '講座
   var P = (D.ppl && D.ppl.人) || [], org = scopeOrgs(); if (!P.length) return null;
   return P.filter(function(p){ return !p.nb && org.indexOf(p.院) >= 0 && !has[p.全名]; }); }
 function noRegTxt(c){ var L = noRegOf(c); return L == null ? '' : (L.length ? L.length + ' 位沒登' : '業務都登了'); }
+/* p5.9（12/03 小優、舒雲）開班：每個業務登記幾位、建議責任額；點業務看「繳了學費還沒登記正課」「上過正課、30 天沒有正課出席」 */
+function repCnt(c){ var q = c.細查; if (!q || !q.學生) return null; var n = {}; q.學生.forEach(function(x){ var k = String(x.負責 || x.登記人員 || x.承辦 || '').trim(); if (k) n[k] = (n[k] || 0) + 1; }); return n; }
+function repRows(c){ var n = repCnt(c), P = (D.ppl && D.ppl.人) || [], org = scopeOrgs(); if (!n || !P.length) return null;
+  return P.filter(function(p){ return !p.nb && org.indexOf(p.院) >= 0; }).map(function(p){ return { p: p, n: n[p.全名] || 0 }; }).sort(function(a, b){ return a.n - b.n || String(a.p.院).localeCompare(String(b.p.院)) || String(a.p.名).localeCompare(String(b.p.名)); }); }
+function quotaTxt(c){ var R = repRows(c), need = needN(c); if (!R || !R.length || c.ok || !need) return ''; var z = R.filter(function(x){ return !x.n; }).length;
+  return z ? '還沒登記的 ' + z + ' 位業務，每人先帶 ' + Math.ceil(need / z) + ' 位' : '每位業務再帶 ' + Math.ceil(need / R.length) + ' 位'; }
+function xoOf(c){ var m = String(c.name || '').match(/[（(](壢[一二三]|台[一二三]|建國)[)）]/); return m && m[1] !== c.院 ? m[1] : ''; }
+function xoTag(c){ var o = xoOf(c); return o && c.院 ? '<span class="xo">開在' + esc(c.院) + '・' + esc(o) + '一起招</span>' : ''; }
+function repStu(full){
+  var A = D.asst || {}, inn = function(v){ return String(v || '').split(/[,，、\s]+/).indexOf(full) >= 0; };
+  var U = [].concat(A.unc || [], A.uncX || []).filter(function(x){ return inn(x.承辦); }), by = {}, miss = 0;
+  CLS.forEach(function(c){ var q = c.細查; if (c.type !== '正式' || !q || !q.學生 || !(q.已讀 > 0) || !(c.toOpen < 0) || (c.toEnd !== '' && c.toEnd < 0)) return;
+    q.學生.forEach(function(x){ if ((x.負責 || x.登記人員 || x.承辦) !== full || (x.別 && x.別 !== '正取')) return;
+      if (x.最後出席 === undefined && x.最近一堂 !== '出'){ miss++; return; }
+      var lo = x.最後出席 || (x.最近一堂 === '出' ? x.最近一堂日期 : ''), d = lo ? ymdDays(lo) : (c.dayN || null), o = by[x.姓名];
+      if (d == null) return;
+      if (!o || d < o.d) by[x.姓名] = { n: x.姓名, d: d, lo: lo, cls: c.code + ' ' + shortNm(c.name) }; }); });
+  return { U: U, L: Object.keys(by).map(function(k){ return by[k]; }).filter(function(x){ return x.d >= 30; }).sort(function(a, b){ return b.d - a.d; }), miss: miss };
+}
+function repStuHtml(full, nm){ var R = repStu(full), md = function(v){ var m = String(v || '').match(/\d{4}\/(\d{1,2})\/(\d{1,2})/); return m ? (+m[1]) + '/' + (+m[2]) : ''; };
+  return '<div class="rbl"><h6>' + esc(nm) + '・繳了學費、還沒登記正課 <b>' + R.U.length + '</b> 位</h6>'
+    + (R.U.length ? R.U.map(function(x){ return '<div class="rbr"><b>' + esc(x.學生) + '</b><span>' + esc(x.課程) + '</span><em>註冊 ' + x.天 + ' 天</em></div>'; }).join('') : '<p class="z">沒有。</p>')
+    + '<h6>上過正課、30 天沒有正課出席 <b>' + R.L.length + '</b> 位</h6>'
+    + (R.L.length ? R.L.map(function(x){ return '<div class="rbr"><b>' + esc(x.n) + '</b><span>' + esc(x.cls) + '</span><em>' + (x.lo ? '最後出席 ' + md(x.lo) + '・' + x.d + ' 天' : '開班 ' + x.d + ' 天都沒來') + '</em></div>'; }).join('') : '<p class="z">沒有。</p>')
+    + (R.miss ? '<p class="z">有 ' + R.miss + ' 位的出席紀錄還沒讀到（要裝新版 EIP 擴充、按一次 🏫 班況），這一段還不完整。</p>' : '') + '</div>'; }
 function funStuM(x){ var L = x.名單; if (!L || !L.length) return ''; var GATE_M = { '註冊沒排班': 0, '報名沒註冊': 1, '談過沒報名': 2, '已排班': 3, '上過課': 4 };
   return '<div class="fsl" hidden>' + L.slice().sort(function(a, b){ return ((GATE_M[a.關] != null ? GATE_M[a.關] : 9) - (GATE_M[b.關] != null ? GATE_M[b.關] : 9)) || String(b.d).localeCompare(String(a.d)); }).map(function(s){ var m = String(s.m || ''), lg = m.length > 60;
     return '<div class="fs"><div class="a"><b>' + esc(s.n) + '</b><span class="gt g' + (GATE_M[s.關] != null ? GATE_M[s.關] : '') + '">' + esc(s.關 || '') + '</span><small>' + esc(String(s.d || '').slice(5)) + (s.s ? '・' + esc(String(s.s).slice(0, 12)) : '') + '</small></div>'
@@ -2078,13 +2135,16 @@ function card(c){
     pill = '<span class="pill ' + (c.ok ? 'ok' : 'need') + '">' + esc(c.stTxt) + '</span>';
     mt = '登記 <b>' + c.reg + '</b>／滿班 ' + c.seat + (c.trial ? '・試聽 ' + c.trial : '') + (c.toOpen ? '・剩 <b>' + c.toOpen + '</b> 天' : '・<b>今天</b>');
     bar = '<div class="bar"><i class="' + (c.ok ? 'ok' : '') + '" style="width:' + pct + '%"></i><u style="left:' + thp + '%"></u></div>'; }
-  else if (c.grp === '結業'){ l1 = c.endMD + ' 結業'; pill = '<span class="pill mute">' + (c.toEnd < 0 ? '已結業' : (c.toEnd === 0 ? '今天結業' : '剩 ' + c.toEnd + ' 天')) + '</span>'; mt = '共 ' + c.total + ' 堂・登記 ' + c.reg; }
+  else if (c.grp === '結業'){ l1 = c.endMD + ' 結業'; pill = '<span class="pill mute">' + (c.toEnd < 0 ? '已結業' : (c.toEnd === 0 ? '今天結業' : '剩 ' + c.toEnd + ' 天')) + '</span>'; mt = '共 ' + c.total + ' 堂・登記 ' + c.reg + (c.toEnd >= 0 && c.toEnd <= 3 ? '<br><em class="cardq">結業小卡準備了沒？防備心重的學生，客服先去關心</em>' : ''); }
   else { var f = c.grp === '已開班' ? c.first : c.last, lab = c.grp === '已開班' ? '第一堂' : '最近一堂 ' + (c.last && c.last.md || '');
     l1 = '第 ' + c.dayN + ' 天・' + c.endMD + ' 結業';
     if (!f || !f.應到){ pill = '<span class="pill need">出勤沒上傳</span>'; mt = lab + '出席<i>還沒上傳</i>'; need = true; }
     else { var r = Math.round((f.應到 - f.實到) / f.應到 * 100), fst = c.grp === '已開班'; need = fst ? r > 20 : r > 30;   // p4.9 第一堂：到不了 8 成＝注意、不到 6 成＝⚠️
       pill = '<span class="pill ' + (need ? 'need' : 'mute') + '">' + (fst && r > 40 ? '⚠️ ' : (fst && r > 20 ? '注意・' : '')) + '未到 ' + r + '%</span>';
-      mt = lab + '出席 <b>' + f.實到 + '</b>／應到 ' + f.應到 + (f.請假 != null && f.請假 !== '' ? '・請假 ' + f.請假 + '・曠課 ' + f.曠課 : ''); bar = '<div class="bar"><i style="width:' + (f.實到 / f.應到 * 100) + '%"></i></div>'; } }
+      mt = lab + '出席 <b>' + f.實到 + '</b>／應到 ' + f.應到 + (f.請假 != null && f.請假 !== '' ? '・請假 ' + f.請假 + '・曠課 ' + f.曠課 : '');
+      if (!fst){ var LG = ((c.細查 && c.細查.學生) || []).filter(function(s){ return (+s.連沒 || 0) >= 3; }).length;   // p5.9（小優）長期不來的人不拉停、會拉低出席率：另外算
+        if (LG && f.應到 > LG) mt += '<br>連 3 堂以上沒來 <b>' + LG + '</b> 位・扣掉後未到 <b>' + Math.round(Math.max(0, f.應到 - f.實到 - LG) / (f.應到 - LG) * 100) + '%</b>'; }
+      bar = '<div class="bar"><i style="width:' + (f.實到 / f.應到 * 100) + '%"></i></div>'; } }
   return '<div class="card flat cls' + (need ? ' need' : '') + '" id="c-' + c.cid + '" data-id="' + c.cid + '"><div class="l1">' + unitTag(c) + '<span class="code' + (c.type === '單元' ? ' u' : '') + '">' + c.code + '</span><span>' + c.type + '・' + l1 + '</span><span class="sp"></span>' + pill + '</div>'
     + '<div class="nm">' + esc(c.name) + '</div><div class="mt">' + mt + '</div>' + bar + '<div class="ft"><span class="chev">›</span></div></div>';
 }
@@ -2097,9 +2157,9 @@ document.getElementById('dhN').innerHTML = SHOW_D.length + ' <small>班</small>'
   el.hidden = false;
   var nNeed = OPEN.filter(function(c){ return !c.ok; }).length, hideN = 0;   // p3.8（10/31 Ivan）前 5 班＋差人的班一定顯示，其他過門檻的收起
   el.innerHTML = '<div class="oc-h"><b>' + OPEN.length + '</b> 班要開<small>30 天內・' + nNeed + ' 班還差人・點一班看名單</small></div>' + OPEN.map(function(c, i){
-    var hid = i >= 5 && c.ok; if (hid) hideN++;
-    return '<div class="oc-r' + (c.ok ? '' : ' need') + (hid ? ' more' : '') + '" data-id="' + c.cid + '"><div class="t">' + unitTag(c) + '<span class="cd' + (c.type === '單元' ? ' u' : '') + '">' + c.code + '</span>' + esc(shortNm(c.name)) + '</div>'
-      + '<div class="s">' + seatTxt(c) + '・<span class="ocs">' + (c.toOpen ? '剩 <b>' + c.toOpen + '</b> 天' : '<em>今天開班</em>') + '</span></div><span class="chev">›</span></div>'; }).join('') + (hideN ? '<button type="button" class="ocm" onclick="var c=this.parentNode;c.classList.toggle(\'all\');this.textContent=c.classList.contains(\'all\')?\'收回過門檻的班\':\'還有 ' + hideN + ' 班已過門檻，點這裡展開\'">還有 ' + hideN + ' 班已過門檻，點這裡展開</button>' : '');
+    var hid = c.ok && (nNeed > 0 || i >= 3); if (hid) hideN++;   // p5.9（小優）過門檻的班收成一行
+    return '<div class="oc-r' + (c.ok ? '' : ' need') + (hid ? ' more' : '') + '" data-id="' + c.cid + '"><div class="t">' + unitTag(c) + '<span class="cd' + (c.type === '單元' ? ' u' : '') + '">' + c.code + '</span>' + esc(shortNm(c.name)) + xoTag(c) + '</div>'
+      + '<div class="s">' + seatTxt(c) + '・<span class="ocs">' + (c.toOpen ? '剩 <b>' + c.toOpen + '</b> 天' : '<em>今天開班</em>') + '</span></div>' + (function(){ var qt = quotaTxt(c); return qt ? '<div class="s s2">' + esc(qt.replace(/^還沒登記的 (\d+) 位業務，/, '$1 位業務還沒登記・')) + '</div>' : ''; })() + '<span class="chev">›</span></div>'; }).join('') + (hideN ? '<button type="button" class="ocm" onclick="var c=this.parentNode;c.classList.toggle(\'all\');this.textContent=c.classList.contains(\'all\')?\'收回過門檻的班\':\'還有 ' + hideN + ' 班已過門檻，點這裡展開\'">還有 ' + hideN + ' 班已過門檻，點這裡展開</button>' : '');
 })();
 var cnt = function(gs){ return SHOW.filter(function(c){ return gs.indexOf(c.grp) >= 0; }).length; };
 document.getElementById('dhSub').textContent = '最近一堂未到超過三成 ' + cnt(['已開班','未到多']) + '・7 天內結業 ' + cnt(['結業']) + (cnt(['講座']) ? '・講座 ' + cnt(['講座']) : '');
@@ -2213,28 +2273,33 @@ document.getElementById('copyAll').addEventListener('click', function(){ var b =
 
 /* ── 細查面板（真資料：rows[].細查） ── */
 var sheet = document.getElementById('sheet'), dim = document.getElementById('dim'), sheetIn = document.getElementById('sheetIn'), SPRING = 'cubic-bezier(.2,.9,.25,1)';
+sheetIn.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('.rbc'); if (!b) return; e.stopPropagation();   // p5.9：點業務名字，在原地展開他的學生（再點一次收起）
+  var box = b.closest('.nrb'), slot = box && box.querySelector('.rbslot'); if (!slot) return; var on = b.getAttribute('aria-expanded') === 'true';
+  box.querySelectorAll('.rbc').forEach(function(x){ x.setAttribute('aria-expanded', 'false'); });
+  if (on){ slot.innerHTML = ''; return; } b.setAttribute('aria-expanded', 'true'); slot.innerHTML = repStuHtml(b.dataset.rep, b.dataset.nm); });
 var CKC = { '出':'a', '假':'l', '曠':'x', '未':'', '確認':'y', '未接':'n' };
 function ck(v, label, tag){ return '<span class="ck ' + (CKC[v] || '') + '"' + (label ? ' title="' + label + '"' : '') + '>' + (tag ? '<s>' + tag + '</s>' : '') + (v === '確認' ? '✓' : (v || '—')) + '</span>'; }
 function stuOf(c){
   var q = c.細查; if (!q || !q.學生) return null;
   var done = q.已上 || 0, need = q.門檻 || 0;
   return q.學生.map(function(s){ var at = +s.累計出席 || 0, ok = need > 0 && at >= need;
-    return { rep: s.負責 === '客服登記' ? '客服登記' : (short(s.負責 || s.登記人員 || s.承辦) || '（沒有登記人員）'), name: s.姓名, kind: s.別, c7: s.前七天, c3: s.前三天, c0: s.當天確認, at: at, lv: +s.請假 || 0, ab: +s.曠課 || 0, last: s.最近一堂 || '', lastD: s.最近一堂日期 || '', need: need, ok: ok, behind: !ok && at < Math.min(need, Math.ceil((q.已讀 || 0) / 3)) }; });
+    return { rep: s.負責 === '客服登記' ? '客服登記' : (short(s.負責 || s.登記人員 || s.承辦) || '（沒有登記人員）'), name: s.姓名, kind: s.別, c7: s.前七天, c3: s.前三天, c0: s.當天確認, at: at, lv: +s.請假 || 0, ab: +s.曠課 || 0, last: s.最近一堂 || '', lastD: s.最近一堂日期 || '', lg: +s.連沒 || 0, need: need, ok: ok, behind: !ok && at < Math.min(need, Math.ceil((q.已讀 || 0) / 3)) }; });
 }
 function detail(c){
   var L = stuOf(c), up = c.toOpen > 0 || c.type === '講座', q = c.細查 || {};
-  var NR = noRegOf(c), nrH = '';
-  if (NR){ var og = scopeOrgs(), byO = {}; NR.forEach(function(p){ (byO[p.院] || (byO[p.院] = [])).push(p.名); });
-    nrH = '<div class="nrb' + (NR.length ? '' : ' ok') + '"><div class="nrh"><b>還沒登記的業務</b><span>' + esc(og.length > 1 ? (typeof REGION !== 'undefined' ? REGION : '') + '整區' : og[0]) + (NR.length ? '・' + NR.length + ' 位' : '・都登了') + '</span></div>'
-      + (NR.length ? og.filter(function(o){ return byO[o]; }).map(function(o){ return '<div class="nrr">' + (og.length > 1 ? '<i>' + esc(o) + '</i>' : '') + byO[o].map(function(n){ return '<span>' + esc(n) + '</span>'; }).join('') + '</div>'; }).join('') : '')
-      + '<p>這班的名單裡，登記人員、承辦人都沒有他。主管、離職不算。</p></div>'; }
+  var RR = c.toOpen >= 0 && !(c.院 && (D.orgs || []).indexOf(c.院) < 0) ? repRows(c) : null, nrH = '';   // p5.9（小優、舒雲）每個業務登記幾位，點名字看學生
+  if (RR){ var og = scopeOrgs(), qt = quotaTxt(c), zz = RR.filter(function(x){ return !x.n; }).length;
+    nrH = '<div class="nrb' + (zz ? '' : ' ok') + '"><div class="nrh"><b>' + (c.type === '講座' ? '每個業務約了幾位' : '每個業務登記幾位') + '</b><span>' + esc(og.length > 1 ? (typeof REGION !== 'undefined' ? REGION : '') + '整區' : og[0]) + (zz ? '・' + zz + ' 位還沒' + (c.type === '講座' ? '約' : '登記') : (c.type === '講座' ? '・都約了' : '・都登了')) + '</span></div>'
+      + (qt ? '<p class="qt">差 <b>' + needN(c) + '</b> 位開班：' + esc(qt) + '</p>' : '')
+      + '<div class="rbcs">' + RR.map(function(x){ return '<button type="button" class="rbc' + (x.n ? '' : ' z') + '" data-rep="' + esc(x.p.全名) + '" data-nm="' + esc(x.p.名) + '" aria-expanded="false">' + (og.length > 1 ? '<i>' + esc(x.p.院) + '</i>' : '') + esc(x.p.名) + '<b>' + x.n + '</b></button>'; }).join('') + '</div><div class="rbslot"></div>'
+      + '<p>點名字看他的學生：繳了學費還沒登記正課、上過正課 30 天沒出席。照「登記人員」算，主管、離職不算。</p></div>'; }
   if (!L) return '<div class="stub">這班還沒有名單。' + (c.type === '講座' ? '講座不讀名單。' : '出席細查會分好幾次讀完，下次同步就會出現。') + '</div>';
   var by = {}, order = [];
   L.forEach(function(x){ if (!by[x.rep]){ by[x.rep] = []; order.push(x.rep); } by[x.rep].push(x); });
   var bad = function(x){ return up ? x.c7 !== '確認' && x.c3 !== '確認' : x.behind; };
   order.sort(function(a, b){ return (a === '客服登記') - (b === '客服登記') || by[b].filter(bad).length - by[a].filter(bad).length || by[b].length - by[a].length; });   // 客服登記的放最後
-  var nBad = L.filter(bad).length, nMiss = up ? 0 : L.filter(function(x){ return x.last && x.last !== '出'; }).length;
-  var seg = up ? [['all', '全部', L.length], ['bad', '還沒確認', nBad]] : [['all', '全部', L.length], ['bad', '落後', nBad], ['miss', '最近一堂沒到', nMiss]];
+  var nBad = L.filter(bad).length, nMiss = up ? 0 : L.filter(function(x){ return x.last && x.last !== '出'; }).length, nLong = up ? 0 : L.filter(function(x){ return x.lg >= 3; }).length;
+  var seg = up ? [['all', '全部', L.length], ['bad', '還沒確認', nBad]] : [['all', '全部', L.length], ['bad', '落後', nBad], ['miss', '最近一堂沒到', nMiss]].concat(nLong ? [['long', '連 3 堂沒來', nLong]] : []);
   var h = nrH + '<div class="seg" id="seg">' + seg.map(function(x, i){ return '<button type="button" data-f="' + x[0] + '"' + (i ? '' : ' aria-pressed="true"') + '>' + x[1] + '<b>' + x[2] + '</b></button>'; }).join('') + '<i></i></div>';
   h += up ? '<p class="rule">還沒開班：看名單跟客服確認。<b>七／三／當</b>＝開班前七天、前三天、當天客服打的結果，<b>✓</b> 確認、<b>未接</b> 沒接到。</p>'
           : '<p class="rule">達標＝累計出席 ≥ 全期 ' + (c.total || '?') + ' 堂的 1/3（<b>' + (q.門檻 || '?') + ' 堂</b>）。已上 ' + (q.已上 || 0) + ' 堂' + ((q.已讀 || 0) < (q.已上 || 0) ? '，目前讀到 ' + (q.已讀 || 0) + ' 堂（其餘下次同步補讀）' : '') + '，照進度該到 <b>' + Math.min(q.門檻 || 0, Math.ceil((q.已讀 || 0) / 3)) + ' 堂</b>，沒到的算<b style="color:var(--orange)">落後</b>。</p>';
@@ -2243,7 +2308,7 @@ function detail(c){
     h += '<div class="sg' + (rp === '客服登記' ? ' cs' : '') + '"><div class="sgh"><b>' + esc(rp) + '</b>' + (rp === '客服登記' ? '<span class="why">登記人員、承辦人都不是業務</span>' : '') + '<span>' + g.length + ' 位</span><em class="' + (gb ? '' : 'ok') + '">' + (gb ? (up ? gb + ' 位還沒確認' : gb + ' 位落後') : (up ? '都確認了' : (g.every(function(x){ return x.ok; }) ? '都達標' : '都照進度'))) + '</em></div>';
     g.sort(function(a, b){ return bad(b) - bad(a) || (up ? 0 : a.at - b.at); }).forEach(function(x){
       var miss = up ? false : (x.last && x.last !== '出');
-      h += '<div class="sr' + (up ? ' up' : '') + '" data-bad="' + (bad(x) ? 1 : 0) + '" data-miss="' + (miss ? 1 : 0) + '"><span class="n">' + esc(x.name) + (x.kind && x.kind !== '正取' ? '<small>' + esc(x.kind) + '</small>' : '') + '</span>';
+      h += '<div class="sr' + (up ? ' up' : '') + '" data-bad="' + (bad(x) ? 1 : 0) + '" data-miss="' + (miss ? 1 : 0) + '" data-long="' + (x.lg >= 3 ? 1 : 0) + '"><span class="n">' + esc(x.name) + (x.kind && x.kind !== '正取' ? '<small>' + esc(x.kind) + '</small>' : '') + (x.lg >= 3 ? '<small class="lg">連 ' + x.lg + ' 堂沒來</small>' : '') + '</span>';
       if (up) h += '<span class="cks">' + ck(x.c7, '前七天', '七') + ck(x.c3, '前三天', '三') + ck(x.c0, '當天', '當') + '</span>';
       else { var pct = Math.min(100, x.need ? x.at / x.need * 100 : 0);
         h += ck(x.last, '最近一堂 ' + x.lastD) + '<span class="tot"><b class="' + (x.ok ? 'ok' : x.behind ? 'bh' : '') + '">' + x.at + '<small>／' + x.need + '</small></b><div class="mini"><i class="' + (x.ok ? 'ok' : x.behind ? 'bh' : '') + '" style="width:' + Math.max(pct, 4) + '%"></i></div></span>'; }
@@ -2268,7 +2333,7 @@ function openSheet(c){
   var L = stuOf(c) || [], up = c.toOpen > 0 || c.type === '講座';
   var g4 = up ? [[c.reg, c.type === '講座' ? '報名' : '登記'], [c.seat, '滿班'], [c.th || '—', '門檻'], [c.trial || 0, '試聽']]
     : [[L.length, '學生'], [L.filter(function(x){ return x.last === '出'; }).length, '最近一堂到'], [L.filter(function(x){ return x.ok; }).length, '達標'], [L.filter(function(x){ return x.behind; }).length, '落後']];
-  sheetIn.innerHTML = '<h4>' + esc(c.name) + '</h4><div class="s">' + c.code + '・' + c.type + '・' + c.openMD + ' 開班' + (c.endMD ? '・' + c.endMD + ' 結業' : '') + '</div><div class="g4">' + g4.map(function(x){ return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>' + (window.__pgYueFor ? window.__pgYueFor(c) : '') + detail(c);
+  sheetIn.innerHTML = '<h4>' + esc(c.name) + '</h4><div class="s">' + c.code + '・' + c.type + '・' + c.openMD + ' 開班' + (xoOf(c) ? '・開在' + esc(c.院) + '、' + esc(xoOf(c)) + '一起招' : '') + (c.endMD ? '・' + c.endMD + ' 結業' : '') + '</div><div class="g4">' + g4.map(function(x){ return '<div><b>' + x[0] + '</b><span>' + x[1] + '</span></div>'; }).join('') + '</div>' + (window.__pgYueFor ? window.__pgYueFor(c) : '') + detail(c);
   bindSeg();
   document.body.classList.add('lock'); dim.classList.add('on'); sheet.setAttribute('aria-hidden', 'false');
   sheet.classList.toggle('sidem', SIDEM());   // 11/05 apple-design：會議模式（大螢幕）從右邊滑出，跟其他明細一樣；手機照舊從下面上來
@@ -2334,13 +2399,16 @@ if (!window.__pgThemeBound) { window.__pgThemeBound = 1;
   var box = document.getElementById('pili'); if (!box) return;
   var NM = {}; ((D.ppl && D.ppl.人) || []).forEach(function(p){ NM[p.全名] = p.名; });
   function sn(n){ return NM[n] || (String(n).length === 3 ? String(n).slice(1) : n); }
+  /* p5.9（12/03 Ivan，雯雯／達琪提）霹靂「承辦人」一格常填 2～3 個名字（例：盧嘉豪、吳淏芸），分不出簽約、代進件、合談 → 只算第一個名字（簽約的人），其他人寫在那一行「一起：○○」，學院總數只算一件 */
+  window.__pgPiliNorm = function(P){ ((P && P.rows) || []).forEach(function(x){ if (x.hx) return; var a = x.h || []; x.hx = a.slice(1); x.h = a.slice(0, 1); }); return P; };
+  if (window.__pgPiliRaw) window.__pgPiliNorm(window.__pgPiliRaw);
   function rows(){ var P = window.__pgPiliRaw; if (!P || !P.rows) return null; var o = scopeOrgs(); return P.rows.filter(function(x){ return o.indexOf(x.院) >= 0; }); }
   function byH(L){ var c = {}; L.forEach(function(x){ (x.h || []).forEach(function(n){ c[n] = (c[n] || 0) + 1; }); }); return Object.keys(c).sort(function(a, b){ return c[b] - c[a]; }).map(function(n){ return { n: n, c: c[n] }; }); }
   window.__pgPiliN = function(k){ var P = window.__pgPiliRaw; if (!P || !P.rows) return 0; var full = String(k).split('|')[1]; return P.rows.filter(function(x){ return (x.h || []).indexOf(full) >= 0; }).length; };
   /* p3.9（10/31 Ivan：內部用）學生姓名、要補什麼、補件回覆都顯示；已回覆＝等收支組重新審（灰色） */
   function mdOf(d){ var m = String(d || '').match(/\d{4}-(\d{2})-(\d{2})/); return m ? (+m[1]) + '/' + (+m[2]) : ''; }
   function caseList(L){ return '<div class="pcl">' + L.slice().sort(function(a, b){ return (a.rp ? 1 : 0) - (b.rp ? 1 : 0); }).map(function(x){
-    return '<div class="pc' + (x.rp ? ' done' : '') + '"><div class="pc1"><b>' + esc(x.nm || '（沒有姓名）') + '</b><span>' + esc(x.no) + '・' + esc(x.院) + '・' + esc(x.v) + '・' + esc(String(x.m).replace(/^\d{4}-0?/, '') + ' 月') + '</span></div>'
+    return '<div class="pc' + (x.rp ? ' done' : '') + '"><div class="pc1"><b>' + esc(x.nm || '（沒有姓名）') + '</b><span>' + esc(x.no) + '・' + esc(x.院) + '・' + esc(x.v) + '・' + esc(String(x.m).replace(/^\d{4}-0?/, '') + ' 月') + '</span>' + (x.hx && x.hx.length ? '<em class="pw">一起：' + x.hx.map(function(n){ return esc(sn(n)); }).join('、') + '</em>' : '') + '</div>'
       + (x.q ? '<div class="pc2"><i>要補</i>' + esc(x.q) + (x.qd ? '<small>' + mdOf(x.qd) + ' 審核</small>' : '') + '</div>' : '<div class="pc2"><i>要補</i>霹靂表單上沒寫，請到霹靂表單看這一件</div>')
       + (x.rp ? '<div class="pc3"><i>已回覆</i>' + esc(x.rp) + '<small>' + mdOf(x.rpd) + (x.rpb ? ' ' + esc(x.rpb) : '') + '・等重新審</small></div>' : '') + '</div>'; }).join('') + '</div>'; }
   window.__pgPiliHtml = function(k){ var P = window.__pgPiliRaw; if (!P || !P.rows) return ''; var full = String(k).split('|')[1], L = P.rows.filter(function(x){ return (x.h || []).indexOf(full) >= 0; }); if (!L.length) return '';
@@ -2348,7 +2416,7 @@ if (!window.__pgThemeBound) { window.__pgThemeBound = 1;
   window.__pgPiliTxt = function(){ var L = rows(); if (!L || !L.length) return ''; var o = scopeOrgs(), many = o.length > 1, out = ['📄 霹靂無敵表單需補件 ' + L.length + ' 件'];   // p3.9：內部用，寫學生姓名
     (many ? o : [null]).forEach(function(g){ var M = g ? L.filter(function(x){ return x.院 === g; }) : L; if (!M.length) return; if (g) out.push('【' + g + '】');
       byH(M).forEach(function(h){ out.push(sn(h.n) + ' ' + h.c + ' 件');
-        M.filter(function(x){ return (x.h || []).indexOf(h.n) >= 0; }).forEach(function(x){ out.push('・' + (x.nm || x.no) + '：' + (x.q || '請到霹靂表單看') + (x.rp ? '（已回覆，等重新審）' : '')); }); }); });
+        M.filter(function(x){ return (x.h || []).indexOf(h.n) >= 0; }).forEach(function(x){ out.push('・' + (x.nm || x.no) + (x.hx && x.hx.length ? '（一起：' + x.hx.map(sn).join('、') + '）' : '') + '：' + (x.q || '請到霹靂表單看') + (x.rp ? '（已回覆，等重新審）' : '')); }); }); });
     return out.join('\n'); };
   function render(){
     var L = rows(); if (!L || !L.length) { box.hidden = true; return; }
@@ -2366,14 +2434,14 @@ if (!window.__pgThemeBound) { window.__pgThemeBound = 1;
   else if (!window.__pgLiveP && window.PG_API && window.fetch) {
     var done = function(){ if (window.__pgPili) window.__pgPili(); if (window.__pgAl) window.__pgAl(); if (window.__pgYue) window.__pgYue(); if (window.__pgTabsSync) window.__pgTabsSync(); if (window.__pgThemeHook) window.__pgThemeHook(); };
     var LU = window.PG_API + '?r=' + encodeURIComponent(D.r) + '&fmt=live';
-    var take = function(o){ if (!o || !o.at) throw 0; window.__pgLive = o; if (o.pili && o.pili.rows) window.__pgPiliRaw = o.pili; done(); return o; };
+    var take = function(o){ if (!o || !o.at) throw 0; window.__pgLive = o; if (o.pili && o.pili.rows) window.__pgPiliRaw = window.__pgPiliNorm(o.pili); done(); return o; };
     var ageMin = function(at){ var m = String(at || '').match(/(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/); return m ? (Date.now() - new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime()) / 60000 : 999; };
     // p3.6（10/30 Ivan）：先拿存檔（每天 9:30 先讀好，或上一個人打開時更新的），馬上顯示；存檔超過 2 分鐘再背景重讀，讀好自動換上
     window.__pgLiveP = fetch(LU, { cache: 'no-store' })   // p3.5：需補件＋講座＋單元課紀錄＋設定，一次拿
       .then(function(x){ return x.json(); }).then(take)
       .then(function(o){ if (ageMin(o.at) > 2) fetch(LU + '&f=1', { cache: 'no-store' }).then(function(x){ return x.json(); }).then(function(n){ if (n && n.at && n.at !== o.at) take(n); }).catch(function(){}); })
       .catch(function(){ return fetch(window.PG_API + '?r=' + encodeURIComponent(D.r) + '&fmt=pili', { cache: 'no-store' }).then(function(x){ return x.json(); })
-        .then(function(o){ if (o && o.rows) { window.__pgPiliRaw = o; done(); } }).catch(function(){}); });
+        .then(function(o){ if (o && o.rows) { window.__pgPiliRaw = window.__pgPiliNorm(o); done(); } }).catch(function(){}); });
   }
 })();
 
