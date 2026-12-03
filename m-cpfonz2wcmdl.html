@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <script>try{var _m=document.cookie.match(/(?:^|; )pgtheme=(light|dark)/);if(_m)document.documentElement.setAttribute("data-theme",_m[1]);}catch(e){}</script>
 <meta name="robots" content="noindex">
-<meta name="pg1340-version" content="p5.7">
+<meta name="pg1340-version" content="p5.8">
 <title>13:40</title>
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
@@ -1666,7 +1666,7 @@
 </style>
 </head>
 <body>
-<!-- 13:40 日會網頁｜p5.7｜版面原始檔：1340網頁版面/page_css.css、page_body.html（改版面改那兩個，再跑 build1340.py 重組）｜資料：Apps Script 業績數據橋接 ?r=&fmt=json -->
+<!-- 13:40 日會網頁｜p5.8｜版面原始檔：1340網頁版面/page_css.css、page_body.html（改版面改那兩個，再跑 build1340.py 重組）｜資料：Apps Script 業績數據橋接 ?r=&fmt=json -->
 <div id="pgWait"><i></i><span id="pgWaitT">載入中…</span></div>
 <div id="pgPick" hidden><h1>日會</h1><a data-r="中區">中區<small>台一・台二・台三｜13:40</small></a><a data-r="桃區">桃區<small>壢一・壢二・壢三｜13:30</small></a><a data-r="建國">高雄建國<small>建國｜13:40</small></a></div>
 <div id="appRoot" hidden>
@@ -1750,7 +1750,11 @@ var D = window.DATA || {};
 function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function short(n){ n = String(n || ''); return n.length === 3 ? n.slice(1) : n; }
 /* p5.3（11/19 Ivan 日會：點名「Momo 一天沒報到」，其實他休假）k＝院|全名；數 from（不含）到 to（含）之間班表上排「休／假」的天數。早休、晚休、晚晚休是半天，不算 */
-function offDays(k, from, to){ var R = D.roster; if (!R || !R.人 || !from || !to) return 0;
+/* p5.8（12/03 Ivan：班表整排空白的人＝已經離職，直接不要顯示；「班表空白」這一組也不再列） */
+function rosDropBlank(R){ if (!R || !R.人 || R._nb) return R; var n = new Date(), td = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+  R.人 = R.人.filter(function(p){ var b = p.班 || {}, ks = Object.keys(b), fut = ks.filter(function(k){ return !/^\d{4}-\d{2}-\d{2}$/.test(k) || k >= td; });   // 只看今天以後：前幾天有班、今天起整排空白＝離職
+    return (fut.length ? fut : []).some(function(k){ var v = String(b[k] == null ? '' : b[k]).trim(); return v && v !== '空白'; }); }); R._nb = 1; return R; }
+function offDays(k, from, to){ var R = rosDropBlank(D.roster); if (!R || !R.人 || !from || !to) return 0;
   var f = String(from).replace(/\//g, '-').slice(0, 10), t = String(to).replace(/\//g, '-').slice(0, 10), p = R.人.filter(function(q){ return (q.k || (q.院 + '|' + q.全名)) === k; })[0], n = 0;
   if (!p || !p.班) return 0; Object.keys(p.班).forEach(function(d){ var x = String(p.班[d] || ''); if (d > f && d <= t && x && !/^(早休|晚休|晚晚休)$/.test(x) && /休|假/.test(x)) n++; }); return n; }
 /* p5.3（11/19 日會）排了試聽／單元課／體驗，卻還沒收 100 元報名費：走到哪一關＝「談過沒報名」、面談備註寫了試聽、單元、體驗（備註寫「不需要、不想、沒興趣」的不算） */
@@ -2679,7 +2683,7 @@ if (!window.__pgThemeBound) { window.__pgThemeBound = 1;
   function phr(t){ if (!t || !t.n) return { head: '', tail: [], full: '', z: 1 }; var up = t.up, n = t.n, tail = [];
     if (!up) return { head: '', tail: [], full: '今天全員休息', z: 1 };
     var head = up === n ? '位戰士全員到齊' : (up * 3 >= n * 2 ? '位戰士上場' : '位戰士守住全場');
-    if (up < n) { if (t.休) tail.push(t.休 + ' 位休息'); if (t.外) tail.push(t.外 + ' 位外勤'); if (t.空) tail.push(t.空 + ' 位班表空白'); var ot = n - up - (t.休 || 0) - (t.外 || 0) - (t.空 || 0); if (ot > 0) tail.push(ot + ' 位其他'); }
+    if (up < n) { if (t.休) tail.push(t.休 + ' 位休息'); if (t.外) tail.push(t.外 + ' 位外勤'); var ot = n - up - (t.休 || 0) - (t.外 || 0) - (t.空 || 0); if (ot > 0) tail.push(ot + ' 位其他'); }
     return { up: up, head: head, tail: tail, full: up + ' ' + head + (tail.length ? '，' + tail.join('，') : '') }; }
   function phrHtml(t){ var q = phr(t); return q.z ? '<b class="pz">' + q.full + '</b>' : '<b>' + q.up + '</b> ' + q.head + (q.tail.length ? '<span class="pt">，' + q.tail.join('，') + '</span>' : ''); }
   window.__pgRosPhr = phr; window.__pgRosPhrHtml = phrHtml;
@@ -2691,7 +2695,7 @@ if (!window.__pgThemeBound) { window.__pgThemeBound = 1;
     if (meet) G.push(['半天', function(x){ return cls(x) === '半' && !away(x); }, function(p){ return HALF[p.班[s]] || p.班[s]; }], ['開會不在', function(x){ return away(x); }, function(p){ return p.班[s] === '早休' ? '13:30 下班' : '17:30 才進'; }]);
     else G.push(['半天', function(x){ return cls(x) === '半'; }, function(p){ return HALF[p.班[s]] || p.班[s]; }]);
     G.push(['外勤', function(x){ return cls(x) === '外'; }, function(p){ return p.班[s]; }], ['其他', function(x){ return cls(x) === '其'; }, function(p){ return p.班[s]; }],
-      ['休', function(x){ return cls(x) === '休'; }, function(p){ return p.班[s] === '休' ? '' : p.班[s]; }], ['班表空白', function(x){ return !x; }]);
+      ['休', function(x){ return cls(x) === '休'; }, function(p){ return p.班[s] === '休' ? '' : p.班[s]; }]);
     return '<div class="rows">' + G.map(function(g){ var M = L.filter(function(p){ return g[1](p.班[s] || ''); }); if (!M.length) return '';
       return '<div class="rw' + (g[0] === '休' || g[0] === '班表空白' ? ' off' : '') + '"><i>' + g[0] + '</i><span>' + names(M.map(function(p){ return { 名: p.名, k: kOf(p), t: g[2] ? g[2](p) : '' }; })) + '</span></div>'; }).join('') + '</div>';
   }
@@ -2702,7 +2706,7 @@ if (!window.__pgThemeBound) { window.__pgThemeBound = 1;
   function bkWhole(){ var a = D.orgs || [], o = scopeOrgs(); return a.every(function(x){ return o.indexOf(x) >= 0; }); }
   function bkCode(x){ if (!x) return '空白'; var c = cls(x); if (c === '上') return x.charAt(0); if (c === '休') return '休'; return x; }
   function bkRank(k){ var i = ['早', '中', '晚'].indexOf(k); return i >= 0 ? i : k === '休' ? 8 : k === '空白' ? 9 : 5; }
-  function bkGroups(L, s){ var g = {}, keys = []; L.forEach(function(p){ var k = bkCode(p.班[s] || ''); if (!g[k]) { g[k] = []; keys.push(k); } g[k].push(p); });
+  function bkGroups(L, s){ var g = {}, keys = []; L.forEach(function(p){ var k = bkCode(p.班[s] || ''); if (k === '空白') return; if (!g[k]) { g[k] = []; keys.push(k); } g[k].push(p); });
     keys.sort(function(a, b){ return bkRank(a) - bkRank(b); }); return keys.map(function(k){ return { k: k, L: g[k] }; }); }
   function bkLine(L, s, lab){ if (!L || !L.length) return '';
     return '<div class="ros-bk"><i>' + (lab || '主管・後勤') + '</i><span>' + bkGroups(L, s).map(function(x){ return '<span class="bg' + (x.k === '休' || x.k === '空白' ? ' off' : '') + '"><em>' + esc(x.k) + '</em>'
@@ -2725,7 +2729,7 @@ if (!window.__pgThemeBound) { window.__pgThemeBound = 1;
   }
   function render(){
     if (!D.roster) pull();
-    var R = D.roster;
+    var R = rosDropBlank(D.roster);
     if (!R || (!R.人 && !R.err)) { box.hidden = true; return; }
     box.hidden = false;
     var today = ymdL(new Date()), di = (R.days || []).indexOf(today);
@@ -2798,7 +2802,7 @@ if (!window.__pgThemeBound) { window.__pgThemeBound = 1;
   var CHASE = [];
   /* p4.0 會議模式、今天頁的小卡要用：照視角算今天／明天每一院幾位上場、早中晚各幾位、這 7 天每天上場、要追的人 */
   window.__pgRosStat = function(){
-    if (!D.roster) pull(); var R = D.roster; if (!R || !R.人) return null;
+    if (!D.roster) pull(); var R = rosDropBlank(D.roster); if (!R || !R.人) return null;
     var di = (R.days || []).indexOf(ymdL(new Date())); if (di < 0) return null;
     var orgs = scopeOrgs(), d0 = R.days[di], d1 = R.days[di + 1], P = R.人.filter(function(p){ return isW(p) && orgs.indexOf(p.院) >= 0; });
     function cnt(L, s){ var o = { n: L.length, up: 0, 早: 0, 中: 0, 晚: 0, 半: 0, 外: 0, 休: 0, 空: 0, late: 0, away: 0, off: [] };
@@ -2812,7 +2816,7 @@ if (!window.__pgThemeBound) { window.__pgThemeBound = 1;
   /* ══ p2.9（10/29 Ivan）點名字 → 這個人這 7 天的班；點日期 → 那天誰上班、誰休。手機從底部滑上來、電腦在中間；儀表板也用同一張 ══ */
   var WHY = {}, TM = { '早':'09:00–18:00','早班':'09:00–18:00','中':'10:30–19:30','中班':'10:30–19:30','晚':'13:30–22:00','晚班':'13:30–22:00','早休':'09:00–13:30','晚晚休':'13:30–17:30','晚休':'17:30–22:00' };
   function codeLab(x){ if (!x) return '班表空白'; var c = cls(x); if (c === '半') return x + '（半天）'; if (c === '外') return x + '（外勤）'; if (x.length === 1 && c === '上') return x + '班'; return x; }
-  function rosAll(){ var R = D.roster; if (!R || !R.人) return null; var di = (R.days || []).indexOf(ymdL(new Date()));
+  function rosAll(){ var R = rosDropBlank(D.roster); if (!R || !R.人) return null; var di = (R.days || []).indexOf(ymdL(new Date()));
     return { R: R, days: di < 0 ? [] : R.days.slice(di, di + 7), past: di < 0 ? [] : R.days.slice(Math.max(0, di - 7), di) }; }   // p3.1 前 7 天（Apps Script v1.14 起才有）
   function personPop(k, back){
     var X = rosAll(); if (!X) return ''; var p = X.R.人.filter(function(q){ return kOf(q) === k; })[0]; if (!p) return '';
@@ -2840,7 +2844,7 @@ if (!window.__pgThemeBound) { window.__pgThemeBound = 1;
         + grp('半天', by(function(x){ return cls(x) === '半'; }), function(p){ return TM[p.班[s]] || p.班[s]; })
         + grp('外勤', by(function(x){ return cls(x) === '外'; }), function(p){ return p.班[s]; })
         + grp('休', by(function(x){ return cls(x) === '休'; }), function(p){ return p.班[s] === '休' ? '' : p.班[s]; })
-        + grp('班表空白', by(function(x){ return !x; })) + bkLine(bkOf(X.R, o), s) + '</div>'; });
+        + bkLine(bkOf(X.R, o), s) + '</div>'; });
     var SH = bkShared(X.R); if (SH.length) h += '<div class="rp-o">' + (many ? '<h5>區・管理層</h5>' : '') + bkLine(SH, s, many ? '' : '區・管理層') + '</div>';   // p5.0
     return h + '<p class="rp-z">點名字看他這週的班</p>';
   }
@@ -3253,7 +3257,7 @@ if (!window.__pgThemeBound) { window.__pgThemeBound = 1;
     if (!big) return '<div class="rb">' + R.by.map(function(x){ return '<div class="rbo"><b class="' + ocC(x.o) + '">' + esc(x.o) + '</b><div class="rbt"><span class="n">' + window.__pgRosPhrHtml(x.t) + '</span>' + sbar(x.t) + '</div></div>'; }).join('')
       + (R.allM ? '<p class="rbm">明天 ' + esc(R.mdw(R.d1)) + '：' + R.by.map(function(x){ return esc(x.o) + ' ' + x.m.up + ' 人上場' + (x.m.late <= 1 || x.m.up * 2 < x.m.n ? ' 💔' : ''); }).join('・') + '</p>' : '') + '</div>';
     var G = [['早班', function(x){ return x === '早' || x === '早班'; }], ['中班', function(x){ return x === '中' || x === '中班'; }], ['晚班', function(x){ return x === '晚' || x === '晚班'; }],
-      ['半天', function(x){ return R.cls(x) === '半'; }], ['外勤', function(x){ return R.cls(x) === '外'; }], ['休', function(x){ return R.cls(x) === '休'; }], ['班表空白', function(x){ return !x; }]];
+      ['半天', function(x){ return R.cls(x) === '半'; }], ['外勤', function(x){ return R.cls(x) === '外'; }], ['休', function(x){ return R.cls(x) === '休'; }]];
     var cols = R.by.map(function(x){ var s0 = R.d0;
       return '<div class="rcolx">' + '<div class="rch">' + ring(x.t.up / x.t.n, '<b>' + x.t.up + '</b><small>人</small>') + '<div><b class="' + ocC(x.o) + '">' + esc(x.o) + '</b><span class="ph">' + window.__pgRosPhrHtml(x.t) + '</span><span>' + mixT(x.t) + '</span></div></div>' + sbar(x.t)
         + G.map(function(g){ var M = x.L.filter(function(p){ return g[1](p.班[s0] || ''); }); if (!M.length) return '';
