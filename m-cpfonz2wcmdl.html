@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <script>try{var _m=document.cookie.match(/(?:^|; )pgtheme=(light|dark)/);if(_m)document.documentElement.setAttribute("data-theme",_m[1]);}catch(e){}</script>
 <meta name="robots" content="noindex">
-<meta name="pg1340-version" content="p5.6">
+<meta name="pg1340-version" content="p5.7">
 <title>13:40</title>
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
@@ -1666,7 +1666,7 @@
 </style>
 </head>
 <body>
-<!-- 13:40 日會網頁｜p5.6｜版面原始檔：1340網頁版面/page_css.css、page_body.html（改版面改那兩個，再跑 build1340.py 重組）｜資料：Apps Script 業績數據橋接 ?r=&fmt=json -->
+<!-- 13:40 日會網頁｜p5.7｜版面原始檔：1340網頁版面/page_css.css、page_body.html（改版面改那兩個，再跑 build1340.py 重組）｜資料：Apps Script 業績數據橋接 ?r=&fmt=json -->
 <div id="pgWait"><i></i><span id="pgWaitT">載入中…</span></div>
 <div id="pgPick" hidden><h1>日會</h1><a data-r="中區">中區<small>台一・台二・台三｜13:40</small></a><a data-r="桃區">桃區<small>壢一・壢二・壢三｜13:30</small></a><a data-r="建國">高雄建國<small>建國｜13:40</small></a></div>
 <div id="appRoot" hidden>
@@ -1979,7 +1979,7 @@ if (!secText('⚔️')){ document.getElementById('vh').style.display = 'none'; d
   // p4.7（11/04 Ivan）：沒有資料的院不排名（以前 0 筆被標「最好」）；資料不是這個月的，卡片上方講清楚
   var hasD = function(o){ return U.some(function(x){ return x.院 === o; }) || F.some(function(x){ return x.院 === o && (+x.談過 || +x.報名 || +x.註冊); }); };
   var nowM = new Date().getMonth() + 1, aM = A.月 ? +String(A.月).split('/')[1] : 0;
-  var staleTxt = (aM && aM !== nowM) ? '<div class="mo-stale">這是 ' + aM + ' 月的資料。到業績數據中心單獨按一次 🏫 班況，就會換成 ' + nowM + ' 月。</div>' : '';
+  var staleTxt = (aM && aM !== nowM) ? '<div class="mo-stale">這是 ' + aM + ' 月的資料。到業績數據中心按一次 ⚡ 全部同步，就會換成 ' + nowM + ' 月。</div>' : '';
   var noD = '<i class="tag nod">沒資料</i>';
   var UX = A.uncX || [];   // p5.3 別的部門加購（承辦不是本院業務）：另外列，不算進本院
   var uncXHtml = function(o){ var X = UX.filter(function(x){ return x.院 === o; }); if (!X.length) return '';
